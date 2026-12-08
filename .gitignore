@@ -1,0 +1,23 @@
+# dependências
+node_modules/
+
+# banco de dados e dados locais do servidor
+server/data/
+
+# segredos (JWT_SECRET e INVITE_CODE)
+.env
+server/.env
+
+# logs
+*.log
+npm-debug.log*
+
+# builds futuros do Electron
+dist/
+out/
+
+# lixo de sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bracord</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Login / Cadastro -->
+  <div id="auth-screen" class="auth-screen">
+    <form id="auth-form" class="auth-box">
+      <h1>Bracord</h1>
+
+      <label>Servidor
+        <input id="server" type="text" placeholder="http://100.x.x.x:3000" required />
+      </label>
+      <label>Usuário
+        <input id="username" type="text" autocomplete="username" required />
+      </label>
+      <label>Senha
+        <input id="password" type="password" autocomplete="current-password" required />
+      </label>
+      <label id="invite-row" hidden>Código de convite
+        <input id="invite" type="text" />
+      </label>
+
+      <p id="auth-error" class="error"></p>
+      <button id="auth-submit" type="submit" class="btn primary">Entrar</button>
+      <button id="auth-toggle" type="button" class="btn link">Não tenho conta</button>
+    </form>
+  </div>
+
+  <!-- App principal -->
+  <div id="app-screen" class="app" hidden>
+    <aside class="sidebar">
+      <div class="side-title">Amigos</div>
+      <ul id="friends" class="friends"></ul>
+
+      <div class="me">
+        <div class="me-info">
+          <div id="me-name" class="me-name"></div>
+          <div id="me-status" class="me-status">Conectando...</div>
+        </div>
+        <button id="logout" class="btn small" title="Sair">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main">
+            <section class="call">
+        <div id="call-title" class="call-title">Selecione um amigo</div>
+        <div class="call-stage" id="call-stage">
+          <span id="call-status">Nenhuma chamada em andamento</span>
+        </div>
+        <audio id="remote-audio" autoplay></audio>
+        <div class="call-controls">
+          <button id="btn-call" class="btn primary" disabled>Ligar</button>
+          <button id="btn-accept" class="btn primary" hidden>Aceitar</button>
+          <button id="btn-reject" class="btn danger" hidden>Recusar</button>
+          <button id="btn-mute" class="btn" hidden>Mutar</button>
+          <button id="btn-share" class="btn" disabled>Compartilhar tela</button>
+        </div>
+      </section>
+
+      <section class="chat">
+        <div id="messages" class="messages"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="Escreva uma mensagem..." disabled />
+          <button class="btn primary" type="submit" disabled>Enviar</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="node_modules/socket.io-client/dist/socket.io.min.js"></script>
+  <script src="call.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

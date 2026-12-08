@@ -9,6 +9,8 @@ const state = {
     online: new Set(),
     current: null,
     mode: 'login',
+    unread: new Map(),
+    shown: new Set(),
 };
 
 // ---------- Utilidades ----------
@@ -106,6 +108,7 @@ function logout() {
     state.current = null;
     state.friends = [];
     state.online.clear();
+    state.unread.clear();
     selectFriend(null);
     showAuth();
 }
@@ -147,21 +150,32 @@ function renderFriends() {
         dot.className = 'dot' + (state.online.has(f.id) ? ' on' : '');
 
         const name = document.createElement('span');
+        name.className = 'fname';
         name.textContent = f.username;
-
         li.append(dot, name);
+
+        const n = state.unread.get(f.id);
+        if (n) {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.textContent = n > 99 ? '99+' : n;
+            li.append(badge);
+        }
+
         li.onclick = () => selectFriend(f);
         list.append(li);
     }
     updateCallUI();
 }
 
-function selectFriend(friend) {
+async function selectFriend(friend) {
     state.current = friend;
     $('#call-title').textContent = friend
         ? 'Conversa com ' + friend.username
         : 'Selecione um amigo';
+    if (friend) state.unread.delete(friend.id);
     renderFriends();
+    await loadHistory(friend);
 }
 
 // ---------- Socket.IO ----------
@@ -171,6 +185,16 @@ function connectSocket() {
     const socket = io(state.server, { auth: { token: state.token } });
     state.socket = socket;
     setupCall(socket);
+
+    socket.on('chat:message', (m) => {
+        const peerId = m.from === state.user.id ? m.to : m.from;
+        if (state.current && state.current.id === peerId) {
+            addMessage(m);
+        } else if (m.from !== state.user.id) {
+            state.unread.set(peerId, (state.unread.get(peerId) || 0) + 1);
+            renderFriends();
+        }
+    });
 
     socket.on('connect', () => {
         $('#me-status').textContent = 'Online';
@@ -197,6 +221,81 @@ function connectSocket() {
         renderFriends();
     });
 }
+
+// ---------- Chat ----------
+function formatTime(at) {
+    const d = new Date(at);
+    const hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString()
+        ? hm
+        : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + hm;
+}
+
+function addMessage(m) {
+    if (state.shown.has(m.id)) return; // evita duplicar histórico + tempo real
+    state.shown.add(m.id);
+
+    const mine = m.from === state.user.id;
+    const row = document.createElement('div');
+    row.className = 'msg' + (mine ? ' mine' : '');
+
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent =
+        (mine ? state.user.username : state.current.username) + ' · ' + formatTime(m.at);
+
+    const body = document.createElement('div');
+    body.className = 'msg-text';
+    body.textContent = m.text; // textContent: nunca interpreta HTML
+
+    row.append(meta, body);
+
+    const box = $('#messages');
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    box.append(row);
+    if (nearBottom || mine) box.scrollTop = box.scrollHeight;
+}
+
+function addSystem(text) {
+    const row = document.createElement('div');
+    row.className = 'msg system';
+    row.textContent = text;
+    $('#messages').append(row);
+    $('#messages').scrollTop = $('#messages').scrollHeight;
+}
+
+async function loadHistory(friend) {
+    state.shown.clear();
+    $('#messages').replaceChildren();
+    $('#chat-input').disabled = !friend;
+    $('#chat-form button').disabled = !friend;
+    if (!friend) return;
+
+    try {
+        const msgs = await api('/api/messages/' + friend.id);
+        if (state.current !== friend) return; // trocou de conversa enquanto carregava
+        msgs.forEach(addMessage);
+        $('#messages').scrollTop = $('#messages').scrollHeight;
+        $('#chat-input').focus();
+    } catch (err) {
+        if (err.status === 401) logout();
+        else addSystem('Não consegui carregar o histórico');
+    }
+}
+
+$('#chat-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#chat-input');
+    const text = input.value.trim();
+    if (!text || !state.current || !state.socket) return;
+
+    if (!state.socket.connected) return addSystem('Sem conexão com o servidor');
+
+    state.socket.emit('chat:send', { to: state.current.id, text }, (res) => {
+        if (res && res.error) addSystem(res.error);
+    });
+    input.value = '';
+});
 
 // ---------- Início ----------
 (async function init() {

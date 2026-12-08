@@ -156,3 +156,11 @@ input:focus { outline: none; border-color: var(--accent); }
 .call-stage.has-video #call-status { display: none; }
 .check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
 .check input { width: auto; }
+
+.msg { max-width: 75%; align-self: flex-start; background: var(--panel-2); border-radius: 8px; padding: 7px 11px; }
+.msg.mine { align-self: flex-end; background: #2c4a7c; }
+.msg.system { align-self: center; background: none; color: var(--muted); font-size: 12px; }
+.msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.msg-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { background: var(--red); color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 7px; }

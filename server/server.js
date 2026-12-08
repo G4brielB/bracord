@@ -85,6 +85,23 @@ app.get('/api/users', auth, (req, res) => {
     res.json(users);
 });
 
+app.get('/api/messages/:peer', auth, (req, res) => {
+  const peer = Number(req.params.peer);
+  if (!Number.isInteger(peer))
+    return res.status(400).json({ error: 'Usuário inválido' });
+
+  const rows = db
+    .prepare(
+      `SELECT id, from_id AS "from", to_id AS "to", text, created_at AS at
+       FROM messages
+       WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)
+       ORDER BY id DESC LIMIT 100`
+    )
+    .all(req.user.id, peer, peer, req.user.id);
+
+  res.json(rows.reverse());
+});
+
 // ---------- Socket.IO ----------
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
@@ -157,6 +174,33 @@ io.on('connection', (socket) => {
         }
         console.log(`- ${username} saiu`);
     });
+
+      socket.on('chat:send', (payload, ack) => {
+    const reply = (r) => typeof ack === 'function' && ack(r);
+    const { to, text } = payload || {};
+    const msg = typeof text === 'string' ? text.trim() : '';
+
+    if (!msg || msg.length > 2000)
+      return reply({ error: 'Mensagem inválida (1 a 2000 caracteres)' });
+    if (!Number.isInteger(to) || to === id ||
+        !db.prepare('SELECT 1 FROM users WHERE id = ?').get(to))
+      return reply({ error: 'Usuário inválido' });
+
+    const at = Date.now();
+    const r = db
+      .prepare('INSERT INTO messages (from_id, to_id, text, created_at) VALUES (?, ?, ?, ?)')
+      .run(id, to, msg, at);
+
+    // para as duas salas (inclui outras janelas abertas dos dois usuários)
+    io.to(`user:${to}`).to(`user:${id}`).emit('chat:message', {
+      id: Number(r.lastInsertRowid),
+      from: id,
+      to,
+      text: msg,
+      at,
+    });
+    reply({ ok: true });
+  });
 });
 
 server.listen(PORT, '0.0.0.0', () =>

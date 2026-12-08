@@ -151,3 +151,8 @@ input:focus { outline: none; border-color: var(--accent); }
 
 .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
 .btn.danger:hover:not(:disabled) { background: #b9423e; }
+
+.call-stage video { max-width: 100%; max-height: 100%; background: #000; }
+.call-stage.has-video #call-status { display: none; }
+.check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.check input { width: auto; }

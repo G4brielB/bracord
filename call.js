@@ -14,10 +14,14 @@ function updateCallUI() {
   const incoming = call && call.state === 'incoming';
   const active = call && call.state === 'active';
   const btn = $('#btn-call');
+  const share = $('#btn-share');
 
   $('#btn-accept').hidden = !incoming;
   $('#btn-reject').hidden = !incoming;
   $('#btn-mute').hidden = !active;
+  share.disabled = !active;
+  share.textContent = call && call.sharing ? 'Parar compartilhamento' : 'Compartilhar tela';
+  $('#share-audio').disabled = !!(call && call.sharing);
   btn.hidden = !!incoming;
 
   if (!call) {
@@ -103,8 +107,10 @@ function hangup(notify = true, msg = 'Nenhuma chamada em andamento') {
     if (notify && state.socket) state.socket.emit('call:end');
     if (c.pc) c.pc.close();
     stopStream(c.mic);
+    stopStream(c.screen);
   }
   $('#remote-audio').srcObject = null;
+  clearScreen();
   $('#btn-mute').textContent = 'Mutar';
   setStatus(msg);
   updateCallUI();
@@ -128,7 +134,16 @@ function createPeer(c) {
   };
 
   pc.ontrack = (e) => {
-    $('#remote-audio').srcObject = e.streams[0];
+    const stream = e.streams[0];
+    if (!stream) return;
+    if (c.screenId && stream.id === c.screenId) {
+      const v = $('#screen-video');
+      if (v.srcObject !== stream) v.srcObject = stream;
+      v.hidden = false;
+      $('#call-stage').classList.add('has-video');
+    } else {
+      $('#remote-audio').srcObject = stream;
+    }
   };
 
   pc.onnegotiationneeded = async () => {
@@ -206,6 +221,18 @@ function setupCall(socket) {
 
   socket.on('call:signal', ({ from, data }) => {
     if (!call || !call.pc || call.peer.id !== from) return;
+
+    // aviso de início/fim de compartilhamento (tratado na hora, fora da fila)
+    if (data.screen) {
+      if (data.screen.stop) {
+        call.screenId = null;
+        clearScreen();
+      } else {
+        call.screenId = data.screen.id;
+      }
+      return;
+    }
+
     const c = call;
     c.queue = c.queue.then(() => processSignal(c, data));
   });
@@ -214,8 +241,8 @@ function setupCall(socket) {
     if (!call || call.peer.id !== from) return;
     const msg =
       call.state === 'calling' ? 'Chamada não atendida'
-      : call.state === 'incoming' ? 'Chamada perdida'
-      : 'Chamada encerrada';
+        : call.state === 'incoming' ? 'Chamada perdida'
+          : 'Chamada encerrada';
     hangup(false, msg);
   });
 
@@ -230,3 +257,86 @@ document.querySelector('#btn-call').onclick = () => (call ? hangup() : startCall
 document.querySelector('#btn-accept').onclick = acceptCall;
 document.querySelector('#btn-reject').onclick = () => hangup(true, 'Chamada recusada');
 document.querySelector('#btn-mute').onclick = toggleMute;
+
+// ---------- Compartilhamento de tela ----------
+function clearScreen() {
+  const v = document.querySelector('#screen-video');
+  v.srcObject = null;
+  v.hidden = true;
+  document.querySelector('#call-stage').classList.remove('has-video');
+}
+
+async function tuneSender(sender) {
+  try {
+    const p = sender.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = 6_000_000; // 6 Mbps, folgado para a tailnet
+    await sender.setParameters(p);
+  } catch (err) {
+    console.warn('Não consegui ajustar o bitrate:', err);
+  }
+}
+
+async function startShare() {
+  const c = call;
+  if (!c || c.state !== 'active' || c.sharing) return;
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: { ideal: 30 } },
+      audio: true,
+    });
+  } catch {
+    setStatus('Compartilhamento cancelado');
+    return;
+  }
+  if (call !== c || c.state !== 'active') return stopStream(stream);
+
+  // sem áudio da tela: descarta a faixa de áudio capturada
+  if (!$('#share-audio').checked) {
+    stream.getAudioTracks().forEach((t) => {
+      t.stop();
+      stream.removeTrack(t);
+    });
+  }
+
+  const video = stream.getVideoTracks()[0];
+  video.contentHint = 'motion';
+  video.onended = () => stopShare(true); // botão "parar" do sistema
+
+  c.screen = stream;
+  c.sharing = true;
+
+  // avisa o outro lado ANTES de adicionar as faixas
+  c.send({ screen: { id: stream.id } });
+  c.screenSenders = stream.getTracks().map((t) => c.pc.addTrack(t, stream));
+  tuneSender(c.screenSenders.find((s) => s.track && s.track.kind === 'video'));
+
+  setStatus('Compartilhando sua tela');
+  updateCallUI();
+}
+
+function stopShare(notify = true) {
+  const c = call;
+  if (!c || !c.sharing) return;
+  c.sharing = false;
+
+  const senders = c.screenSenders || [];
+  c.screenSenders = [];
+  stopStream(c.screen);
+  c.screen = null;
+
+  if (c.pc && c.pc.signalingState !== 'closed') {
+    senders.forEach((s) => {
+      try { c.pc.removeTrack(s); } catch { }
+    });
+  }
+  if (notify && c.send) c.send({ screen: { stop: true } });
+
+  setStatus(`Em chamada com ${c.peer.username}`);
+  updateCallUI();
+}
+
+document.querySelector('#btn-share').onclick = () =>
+  call && call.sharing ? stopShare() : startShare();

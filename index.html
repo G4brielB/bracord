@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <title>Bracord</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
   <!-- Login / Cadastro -->
@@ -47,13 +49,16 @@
     </aside>
 
     <main class="main">
-            <section class="call">
+      <section class="call">
         <div id="call-title" class="call-title">Selecione um amigo</div>
         <div class="call-stage" id="call-stage">
+          <video id="screen-video" autoplay playsinline controls hidden></video>
           <span id="call-status">Nenhuma chamada em andamento</span>
         </div>
         <audio id="remote-audio" autoplay></audio>
         <div class="call-controls">
+          <button id="btn-share" class="btn" disabled>Compartilhar tela</button>
+          <label class="check"><input type="checkbox" id="share-audio" checked /> Áudio da tela</label>
           <button id="btn-call" class="btn primary" disabled>Ligar</button>
           <button id="btn-accept" class="btn primary" hidden>Aceitar</button>
           <button id="btn-reject" class="btn danger" hidden>Recusar</button>
@@ -76,4 +81,5 @@
   <script src="call.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

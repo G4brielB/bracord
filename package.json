@@ -1,17 +1,60 @@
 {
-  "name": "teste-tela",
-  "version": "0.0.1",
+  "name": "bracord",
+  "version": "0.1.0",
   "main": "main.js",
+  "description": "Chamadas de voz, tela e chat 1 a 1",
+  "author": "Gabriel de Carvalho Silva",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win nsis --config.electronVersion=45.6.1"
   },
   "devDependencies": {
-    "electron": "^33.0.0"
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
   },
   "allowScripts": {
     "electron@33.4.11": true
   },
   "dependencies": {
     "socket.io-client": "^4.8.4"
+  },
+  "build": {
+    "appId": "com.bracord.app",
+    "productName": "Bracord",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "picker.html",
+      "app.js",
+      "call.js",
+      "style.css"
+    ],
+    "linux": {
+      "target": "AppImage",
+      "category": "Network",
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

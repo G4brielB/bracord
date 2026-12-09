@@ -15,6 +15,7 @@ npm-debug.log*
 # builds futuros do Electron
 dist/
 out/
+build/
 
 # lixo de sistema e editores
 .DS_Store

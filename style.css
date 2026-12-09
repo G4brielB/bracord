@@ -11,8 +11,15 @@
   --red: #d9534f;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-[hidden] { display: none !important; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
 
 body {
   background: var(--bg);
@@ -33,13 +40,41 @@ body {
   cursor: pointer;
   font: inherit;
 }
-.btn:hover:not(:disabled) { background: var(--line); }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn.primary:hover:not(:disabled) { background: var(--accent-dark); }
-.btn.small { padding: 5px 10px; font-size: 12px; }
-.btn.link { background: none; border: 0; color: var(--muted); }
-.btn.link:hover { color: var(--text); background: none; }
+
+.btn:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.btn.small {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn.link {
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+
+.btn.link:hover {
+  color: var(--text);
+  background: none;
+}
 
 input {
   width: 100%;
@@ -50,7 +85,11 @@ input {
   padding: 9px 10px;
   font: inherit;
 }
-input:focus { outline: none; border-color: var(--accent); }
+
+input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
 
 /* ---------- Login ---------- */
 .auth-screen {
@@ -59,6 +98,7 @@ input:focus { outline: none; border-color: var(--accent); }
   align-items: center;
   justify-content: center;
 }
+
 .auth-box {
   width: 340px;
   background: var(--panel);
@@ -69,12 +109,31 @@ input:focus { outline: none; border-color: var(--accent); }
   flex-direction: column;
   gap: 14px;
 }
-.auth-box h1 { font-size: 22px; text-align: center; }
-.auth-box label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 12px; }
-.error { color: var(--red); min-height: 16px; font-size: 13px; }
+
+.auth-box h1 {
+  font-size: 22px;
+  text-align: center;
+}
+
+.auth-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.error {
+  color: var(--red);
+  min-height: 16px;
+  font-size: 13px;
+}
 
 /* ---------- Layout principal ---------- */
-.app { display: flex; height: 100vh; }
+.app {
+  display: flex;
+  height: 100vh;
+}
 
 .sidebar {
   width: 250px;
@@ -83,6 +142,7 @@ input:focus { outline: none; border-color: var(--accent); }
   display: flex;
   flex-direction: column;
 }
+
 .side-title {
   padding: 16px;
   font-size: 12px;
@@ -90,7 +150,14 @@ input:focus { outline: none; border-color: var(--accent); }
   letter-spacing: .06em;
   color: var(--muted);
 }
-.friends { list-style: none; flex: 1; overflow-y: auto; padding: 0 8px; }
+
+.friends {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px;
+}
+
 .friends li {
   display: flex;
   align-items: center;
@@ -99,12 +166,35 @@ input:focus { outline: none; border-color: var(--accent); }
   border-radius: 6px;
   cursor: pointer;
 }
-.friends li:hover { background: var(--panel-2); }
-.friends li.active { background: var(--line); }
-.friends .empty { color: var(--muted); cursor: default; }
-.friends .empty:hover { background: none; }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
-.dot.on { background: var(--green); }
+
+.friends li:hover {
+  background: var(--panel-2);
+}
+
+.friends li.active {
+  background: var(--line);
+}
+
+.friends .empty {
+  color: var(--muted);
+  cursor: default;
+}
+
+.friends .empty:hover {
+  background: none;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.dot.on {
+  background: var(--green);
+}
 
 .me {
   display: flex;
@@ -114,11 +204,29 @@ input:focus { outline: none; border-color: var(--accent); }
   border-top: 1px solid var(--line);
   background: var(--bg);
 }
-.me-info { flex: 1; min-width: 0; }
-.me-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-.me-status { font-size: 12px; color: var(--muted); }
 
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.me-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.me-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.me-status {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
 /* ---------- Área de chamada ---------- */
 .call {
@@ -130,7 +238,11 @@ input:focus { outline: none; border-color: var(--accent); }
   border-bottom: 1px solid var(--line);
   min-height: 0;
 }
-.call-title { font-weight: 600; }
+
+.call-title {
+  font-weight: 600;
+}
+
 .call-stage {
   flex: 1;
   background: #101114;
@@ -142,25 +254,246 @@ input:focus { outline: none; border-color: var(--accent); }
   color: var(--muted);
   min-height: 0;
 }
-.call-controls { display: flex; gap: 10px; justify-content: center; }
+
+.call-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
 
 /* ---------- Chat ---------- */
-.chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.messages { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-.chat-form { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 
-.btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
-.btn.danger:hover:not(:disabled) { background: #b9423e; }
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-.call-stage video { max-width: 100%; max-height: 100%; background: #000; }
-.call-stage.has-video #call-status { display: none; }
-.check { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
-.check input { width: auto; }
+.chat-form {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
 
-.msg { max-width: 75%; align-self: flex-start; background: var(--panel-2); border-radius: 8px; padding: 7px 11px; }
-.msg.mine { align-self: flex-end; background: #2c4a7c; }
-.msg.system { align-self: center; background: none; color: var(--muted); font-size: 12px; }
-.msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-.msg-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.badge { background: var(--red); color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 7px; }
+.btn.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: #b9423e;
+}
+
+
+.call-stage.has-video #call-status {
+  display: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.check input {
+  width: auto;
+}
+
+.msg {
+  max-width: 75%;
+  align-self: flex-start;
+  background: var(--panel-2);
+  border-radius: 8px;
+  padding: 7px 11px;
+}
+
+.msg.mine {
+  align-self: flex-end;
+  background: #2c4a7c;
+}
+
+.msg.system {
+  align-self: center;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.msg-meta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.msg-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  background: var(--red);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 11px;
+  padding: 1px 7px;
+}
+
+/* ---------- Palco: transmissão grande + câmeras ao lado ---------- */
+.call-stage {
+  position: relative;
+  gap: 10px;
+  padding: 8px;
+}
+
+.stage-main {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-side {
+  width: 190px;
+  flex-shrink: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-name {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  background: rgba(0, 0, 0, .6);
+  color: var(--text);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.call-stage.has-screen #call-status {
+  display: none;
+}
+
+/* só câmeras (sem tela compartilhada): elas ocupam o palco */
+.call-stage.has-cams:not(.has-screen) .stage-main {
+  display: none;
+}
+
+.call-stage.has-cams:not(.has-screen) .stage-side {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.call-stage.has-cams:not(.has-screen) .tile {
+  flex: 1 1 0;
+  max-width: 520px;
+}
+
+.fs-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  background: rgba(0, 0, 0, .55);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.fs-btn:hover {
+  background: rgba(0, 0, 0, .8);
+}
+
+.call-stage:fullscreen {
+  background: #000;
+  border: 0;
+  border-radius: 0;
+  padding: 12px;
+}
+
+/* transmissão ocupa todo o palco, ajustada ao tamanho da tela de quem assiste */
+.stage-main {
+  position: relative;
+  min-height: 0;
+}
+
+#screen-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* com tela compartilhada, as câmeras ficam sobrepostas no canto superior direito */
+.call-stage.has-screen .stage-side {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: clamp(130px, 16%, 240px);
+  align-self: auto;
+  justify-content: flex-start;
+  overflow: visible;
+  pointer-events: none;
+  /* não bloqueia os controles do vídeo */
+}
+
+.call-stage.has-screen .tile {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
+
+/* botão de tela cheia vai para o canto superior esquerdo, livre das câmeras */
+.fs-btn {
+  top: 10px;
+  left: 10px;
+  right: auto;
+}

@@ -52,8 +52,21 @@
       <section class="call">
         <div id="call-title" class="call-title">Selecione um amigo</div>
         <div class="call-stage" id="call-stage">
-          <video id="screen-video" autoplay playsinline controls hidden></video>
-          <span id="call-status">Nenhuma chamada em andamento</span>
+          <div class="stage-main">
+            <video id="screen-video" autoplay playsinline controls controlslist="nofullscreen" hidden></video>
+            <span id="call-status">Nenhuma chamada em andamento</span>
+          </div>
+          <div class="stage-side" id="cam-side" hidden>
+            <div class="tile" id="tile-peer" hidden>
+              <video id="cam-peer" autoplay playsinline muted></video>
+              <span class="tile-name" id="tile-peer-name"></span>
+            </div>
+            <div class="tile" id="tile-me" hidden>
+              <video id="cam-me" autoplay playsinline muted></video>
+              <span class="tile-name">Você</span>
+            </div>
+          </div>
+          <button id="btn-fs" class="fs-btn" title="Tela cheia" hidden>⛶</button>
         </div>
         <audio id="remote-audio" autoplay></audio>
         <div class="call-controls">
@@ -63,6 +76,7 @@
           <button id="btn-accept" class="btn primary" hidden>Aceitar</button>
           <button id="btn-reject" class="btn danger" hidden>Recusar</button>
           <button id="btn-mute" class="btn" hidden>Mutar</button>
+          <button id="btn-cam" class="btn" disabled>Ligar câmera</button>
           <button id="btn-share" class="btn" disabled>Compartilhar tela</button>
         </div>
       </section>

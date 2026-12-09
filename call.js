@@ -22,6 +22,9 @@ function updateCallUI() {
   share.disabled = !active;
   share.textContent = call && call.sharing ? 'Parar compartilhamento' : 'Compartilhar tela';
   $('#share-audio').disabled = !!(call && call.sharing);
+  const cam = $('#btn-cam');
+  cam.disabled = !active;
+  cam.textContent = call && call.camOn ? 'Desligar câmera' : 'Ligar câmera';
   btn.hidden = !!incoming;
 
   if (!call) {
@@ -108,9 +111,13 @@ function hangup(notify = true, msg = 'Nenhuma chamada em andamento') {
     if (c.pc) c.pc.close();
     stopStream(c.mic);
     stopStream(c.screen);
+    stopStream(c.cam);
   }
   $('#remote-audio').srcObject = null;
   clearScreen();
+  clearMyCam();
+  clearPeerCam();
+  if (document.fullscreenElement) document.exitFullscreen();
   $('#btn-mute').textContent = 'Mutar';
   setStatus(msg);
   updateCallUI();
@@ -136,13 +143,20 @@ function createPeer(c) {
   pc.ontrack = (e) => {
     const stream = e.streams[0];
     if (!stream) return;
+
     if (c.screenId && stream.id === c.screenId) {
       const v = $('#screen-video');
       if (v.srcObject !== stream) v.srcObject = stream;
       v.hidden = false;
-      $('#call-stage').classList.add('has-video');
-    } else {
-      $('#remote-audio').srcObject = stream;
+      updateStageLayout();
+    } else if (c.camId && stream.id === c.camId) {
+      const v = $('#cam-peer');
+      if (v.srcObject !== stream) v.srcObject = stream;
+      $('#tile-peer-name').textContent = c.peer.username;
+      $('#tile-peer').hidden = false;
+      updateStageLayout();
+    } else if (e.track.kind === 'audio') {
+      $('#remote-audio').srcObject = stream; // voz
     }
   };
 
@@ -222,7 +236,7 @@ function setupCall(socket) {
   socket.on('call:signal', ({ from, data }) => {
     if (!call || !call.pc || call.peer.id !== from) return;
 
-    // aviso de início/fim de compartilhamento (tratado na hora, fora da fila)
+    // avisos de início/fim de tela ou câmera (tratados na hora, fora da fila)
     if (data.screen) {
       if (data.screen.stop) {
         call.screenId = null;
@@ -232,10 +246,20 @@ function setupCall(socket) {
       }
       return;
     }
+    if (data.cam) {
+      if (data.cam.stop) {
+        call.camId = null;
+        clearPeerCam();
+      } else {
+        call.camId = data.cam.id;
+      }
+      return;
+    }
 
     const c = call;
     c.queue = c.queue.then(() => processSignal(c, data));
   });
+
 
   socket.on('call:ended', ({ from }) => {
     if (!call || call.peer.id !== from) return;
@@ -263,8 +287,95 @@ function clearScreen() {
   const v = document.querySelector('#screen-video');
   v.srcObject = null;
   v.hidden = true;
-  document.querySelector('#call-stage').classList.remove('has-video');
+  updateStageLayout();
 }
+
+function clearPeerCam() {
+  document.querySelector('#cam-peer').srcObject = null;
+  document.querySelector('#tile-peer').hidden = true;
+  updateStageLayout();
+}
+
+function clearMyCam() {
+  document.querySelector('#cam-me').srcObject = null;
+  document.querySelector('#tile-me').hidden = true;
+  updateStageLayout();
+}
+
+// decide o layout do palco conforme o que está visível
+function updateStageLayout() {
+  const q = (s) => document.querySelector(s);
+  const screenOn = !q('#screen-video').hidden;
+  const meOn = !q('#tile-me').hidden;
+  const peerOn = !q('#tile-peer').hidden;
+
+  q('#call-stage').classList.toggle('has-screen', screenOn);
+  q('#call-stage').classList.toggle('has-cams', meOn || peerOn);
+  q('#cam-side').hidden = !(meOn || peerOn);
+  q('#btn-fs').hidden = !(screenOn || meOn || peerOn);
+}
+
+// ---------- Câmera ----------
+async function startCam() {
+  const c = call;
+  if (!c || c.state !== 'active' || c.camOn) return;
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
+      audio: false,
+    });
+  } catch {
+    setStatus('Não consegui acessar a câmera');
+    return;
+  }
+  if (call !== c || c.state !== 'active') return stopStream(stream);
+
+  const track = stream.getVideoTracks()[0];
+  track.onended = () => stopCam(true); // câmera desconectada
+
+  c.cam = stream;
+  c.camOn = true;
+  document.querySelector('#cam-me').srcObject = stream;
+  document.querySelector('#tile-me').hidden = false;
+  updateStageLayout();
+
+  // avisa o outro lado ANTES de adicionar a faixa
+  c.send({ cam: { id: stream.id } });
+  c.camSender = c.pc.addTrack(track, stream);
+  updateCallUI();
+}
+
+function stopCam(notify = true) {
+  const c = call;
+  if (!c || !c.camOn) return;
+  c.camOn = false;
+
+  stopStream(c.cam);
+  c.cam = null;
+  clearMyCam();
+
+  if (c.camSender && c.pc && c.pc.signalingState !== 'closed') {
+    try { c.pc.removeTrack(c.camSender); } catch { }
+  }
+  c.camSender = null;
+
+  if (notify && c.send) c.send({ cam: { stop: true } });
+  updateCallUI();
+}
+
+// ---------- Tela cheia do palco ----------
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.querySelector('#call-stage').requestFullscreen().catch(() => { });
+}
+
+document.querySelector('#btn-cam').onclick = () =>
+  call && call.camOn ? stopCam() : startCam();
+document.querySelector('#btn-fs').onclick = toggleFullscreen;
+
+//----------------------------------------------------------------
 
 async function tuneSender(sender) {
   try {
